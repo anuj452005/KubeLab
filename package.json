@@ -2,6 +2,21 @@
   "name": "kubelab-gke-academy",
   "private": true,
   "version": "0.1.0",
+  "description": "Interactive Kubernetes and GKE production-engineering labs with deterministic failure simulations and guided SRE workflows.",
+  "keywords": [
+    "kubernetes",
+    "gke",
+    "sre",
+    "devops",
+    "incident-response",
+    "simulator",
+    "react",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anuj452005/KubeLab.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
