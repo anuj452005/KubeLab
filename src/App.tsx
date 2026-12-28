@@ -3,6 +3,7 @@ import { ArrowUpRight, BookOpen, Cloud, Command, Map } from 'lucide-react';
 import { HomePage } from './components/HomePage';
 import { LessonPage } from './components/LessonPage';
 import { GkeOverview } from './components/GkeOverview';
+import { AccessGate, accessGateStorageKey } from './components/AccessGate';
 import { getLesson } from './data/curriculum';
 import { emptyProgress, parseProgress, toggleLessonComplete, type LearningProgress } from './state/progress';
 
@@ -20,6 +21,9 @@ function Brand({ onClick }: { onClick: () => void }) {
 }
 
 export default function App() {
+  const [unlocked, setUnlocked] = useState(() => {
+    try { return localStorage.getItem(accessGateStorageKey) === 'true'; } catch { return false; }
+  });
   const [view, setView] = useState<View>('home');
   const [lessonId, setLessonId] = useState('pods');
   const [progress, setProgress] = useState<LearningProgress>(() => {
@@ -39,6 +43,12 @@ export default function App() {
     navigate('lesson');
   };
   const activeLesson = getLesson(lessonId);
+  const unlock = () => {
+    try { localStorage.setItem(accessGateStorageKey, 'true'); } catch { /* Storage can be unavailable in private browsing. */ }
+    setUnlocked(true);
+  };
+
+  if (!unlocked) return <AccessGate onComplete={unlock} />;
 
   return (
     <div className="app-shell">

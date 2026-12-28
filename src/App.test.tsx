@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App';
+import { accessGateStorageKey } from './components/AccessGate';
+
+beforeEach(() => localStorage.setItem(accessGateStorageKey, 'true'));
 
 describe('KubeLab application', () => {
   it('opens the hands-on learning overview', () => {
@@ -12,6 +15,36 @@ describe('KubeLab application', () => {
     expect(screen.queryByRole('button', { name: /your learning profile/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /follow @anujtr455 on x/i })).not.toBeInTheDocument();
     expect(document.querySelector('.follow-section')).not.toBeInTheDocument();
+  });
+
+  it('keeps homepage and labs inaccessible until both required steps complete', async () => {
+    const user = userEvent.setup();
+    localStorage.removeItem(accessGateStorageKey);
+    render(<App />);
+    expect(screen.getByRole('heading', { name: /follow the build.*unlock the lab/i })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /don't just learn kubernetes/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /core labs/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /start with the fundamentals/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /i’ve followed @anujtr455/i }));
+    await user.click(screen.getByRole('button', { name: /unlock kubelab/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/paste your x post link/i);
+    await user.type(screen.getByRole('textbox', { name: /x post\/status url/i }), 'https://example.com/not-valid');
+    await user.click(screen.getByRole('button', { name: /unlock kubelab/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/valid x or twitter status url/i);
+    expect(screen.queryByRole('heading', { name: /don't just learn kubernetes/i })).not.toBeInTheDocument();
+
+    await user.clear(screen.getByRole('textbox', { name: /x post\/status url/i }));
+    await user.type(screen.getByRole('textbox', { name: /x post\/status url/i }), 'https://x.com/anujtr455/status/1234567890');
+    await user.click(screen.getByRole('button', { name: /unlock kubelab/i }));
+    expect(screen.getByRole('heading', { name: /don't just learn kubernetes/i })).toBeInTheDocument();
+    expect(localStorage.getItem(accessGateStorageKey)).toBe('true');
+  });
+
+  it('skips the gate on returning visits in the same browser', () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { name: /don't just learn kubernetes/i })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /follow the build.*unlock the lab/i })).not.toBeInTheDocument();
   });
 
   it('starts a fresh tutorial when navigating between labs', async () => {
