@@ -10,9 +10,9 @@ Every scenario runs locally in the browser with a deterministic simulator. No Ku
 
 ![Animated KubeLab product tour](docs/assets/kubelab-demo.gif)
 
-The animated preview plays directly in this README. **[Download the narrated MP4](https://github.com/anuj452005/KubeLab/raw/4dd6079/docs/assets/kubelab-demo.mp4)** for the higher-resolution version with voice narration.
+The 21-second high-resolution preview plays directly in this README. **[Download the narrated MP4](https://github.com/anuj452005/KubeLab/raw/4dd6079/docs/assets/kubelab-demo.mp4)** for the full 65-second walkthrough with voice narration.
 
-This 65-second walkthrough covers Pod crash recovery, rolling updates and rollback, Cloud NAT troubleshooting, and regional disaster recovery. Captions are included, and the voice-over was generated with ElevenLabs.
+The tour covers Pod crash recovery, rolling updates and rollback, Cloud NAT troubleshooting, and regional disaster recovery. Captions are included, and the voice-over was generated with ElevenLabs.
 
 ## What you can learn
 
@@ -81,6 +81,21 @@ npm run preview
 ```
 
 The static production output is generated in `dist/` and can be hosted on any static-site provider.
+
+## Deploy to Vercel
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fanuj452005%2FKubeLab)
+
+The repository includes `vercel.json` with Vite's build command, `dist` output, and SPA fallback routing. No environment variables or backend services are required.
+
+To deploy with the Vercel CLI:
+
+```bash
+npx vercel@latest --yes
+npx vercel@latest --prod
+```
+
+After importing the GitHub repository into Vercel, subsequent pushes to `main` can deploy automatically.
 
 ## Available scripts
 
