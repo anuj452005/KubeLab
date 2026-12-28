@@ -26,17 +26,22 @@ describe('KubeLab application', () => {
     expect(screen.queryByRole('button', { name: /core labs/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /start with the fundamentals/i })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /i’ve followed @anujtr455/i }));
-    await user.click(screen.getByRole('button', { name: /unlock kubelab/i }));
+    expect(screen.getByRole('textbox', { name: /x post\/status url/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /follow on x/i })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /continue to follow/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/paste your x post link/i);
     await user.type(screen.getByRole('textbox', { name: /x post\/status url/i }), 'https://example.com/not-valid');
-    await user.click(screen.getByRole('button', { name: /unlock kubelab/i }));
+    await user.click(screen.getByRole('button', { name: /continue to follow/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(/valid x or twitter status url/i);
     expect(screen.queryByRole('heading', { name: /don't just learn kubernetes/i })).not.toBeInTheDocument();
 
     await user.clear(screen.getByRole('textbox', { name: /x post\/status url/i }));
     await user.type(screen.getByRole('textbox', { name: /x post\/status url/i }), 'https://x.com/anujtr455/status/1234567890');
-    await user.click(screen.getByRole('button', { name: /unlock kubelab/i }));
+    await user.click(screen.getByRole('button', { name: /continue to follow/i }));
+    expect(screen.getByRole('link', { name: /follow on x/i })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /don't just learn kubernetes/i })).not.toBeInTheDocument();
+    expect(localStorage.getItem(accessGateStorageKey)).not.toBe('true');
+    await user.click(screen.getByRole('button', { name: /i’ve followed — unlock kubelab/i }));
     expect(screen.getByRole('heading', { name: /don't just learn kubernetes/i })).toBeInTheDocument();
     expect(localStorage.getItem(accessGateStorageKey)).toBe('true');
   });
