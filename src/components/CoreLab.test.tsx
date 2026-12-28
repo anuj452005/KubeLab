@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { CoreLab } from './CoreLab';
@@ -9,10 +9,11 @@ describe('live learning workbench', () => {
     render(<CoreLab kind="services" />);
     await user.click(screen.getByRole('tab', { name: /kubectl terminal/i }));
     expect(screen.getByText(/kubectl get endpointslice/)).toBeInTheDocument();
-    expect(screen.getByText(/3 ready endpoints/i)).toBeInTheDocument();
+    const terminal = document.querySelector<HTMLElement>('.terminal-output')!;
+    expect(within(terminal).getByText(/3 ready endpoints/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /toggle selected readiness/i }));
-    expect(screen.getByText(/2 ready endpoints/i)).toBeInTheDocument();
+    expect(within(terminal).getByText(/2 ready endpoints/i)).toBeInTheDocument();
   });
 
   it('shows live readiness and endpoint observability from simulator state', async () => {

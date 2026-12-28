@@ -69,7 +69,7 @@ describe('private GKE networking and identity', () => {
   });
 });
 
-describe('Harness-inspired delivery and disaster recovery', () => {
+describe('cell-based delivery and disaster recovery', () => {
   it('routes an account consistently to one cell', () => {
     const state = createGkeState();
     expect(routeAccount(state, 'account-42')).toEqual(routeAccount(state, 'account-42'));

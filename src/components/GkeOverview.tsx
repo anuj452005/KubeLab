@@ -38,7 +38,7 @@ export function GkeOverview({ onOpenLesson, onBack }: { onOpenLesson: (id: strin
         <div>
           <span className="hero-kicker"><span><Cloud size={15} /> GKE PRODUCTION ENGINEERING</span></span>
           <h1>Your YAML left the cluster.<br /><em>Now meet production.</em></h1>
-          <p>Explore the cloud layers that turn a Kubernetes Deployment into a secure, observable, multi-region service. Built around public production patterns from Harness.</p>
+          <p>Trace a request through cloud and Kubernetes layers, then change each layer and inspect the result. Includes cell-based delivery and regional recovery patterns.</p>
         </div>
         <div className="gke-hero-stats"><div><strong>7</strong><span>production labs</span></div><div><strong>2</strong><span>GCP regions</span></div><div><strong>3</strong><span>release cells</span></div></div>
       </section>
@@ -94,7 +94,6 @@ export function GkeOverview({ onOpenLesson, onBack }: { onOpenLesson: (id: strin
           ].map(({ icon: Icon, name, text }) => <div key={name}><Icon size={19} /><strong>{name}</strong><span>{text}</span></div>)}
         </div>
       </section>
-      <div className="case-study-note"><Cloud size={19} /><p><strong>About the Harness examples.</strong> Cell routing, staged releases, and regional failover are based on Harness's public SaaS documentation. Other diagrams are simplified, original teaching models of common GKE patterns—not a claim about Harness's private implementation.</p></div>
     </div>
   );
 }

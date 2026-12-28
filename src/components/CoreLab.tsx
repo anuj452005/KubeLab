@@ -7,6 +7,7 @@ import {
 import { advanceCluster, createInitialCluster, getReadyEndpoints, routeServiceRequest, type ClusterState, type Pod } from '../simulation/engine';
 import type { LabKind } from '../data/curriculum';
 import { LabWorkbench } from './LabWorkbench';
+import { getCoreGuidance, LiveGuidance } from './guidance';
 
 function initialState(kind: LabKind): ClusterState {
   const state = createInitialCluster(kind === 'pods' ? 1 : kind === 'nodes' ? 4 : 3);
@@ -111,6 +112,7 @@ export function CoreLab({ kind }: { kind: LabKind }) {
         </div>
       </div>
 
+      <LiveGuidance guidance={getCoreGuidance(state, kind)} />
       <div className="sim-body">
         <div className="cluster-viewport">
           <div className="viewport-heading"><div><span className="eyebrow">CLUSTER VIEW</span><span className="cluster-name"><i /> production · us-west1</span></div><button className="send-request" onClick={sendRequest}><Send size={14} /> Send request</button></div>
@@ -154,7 +156,7 @@ export function CoreLab({ kind }: { kind: LabKind }) {
           {kind === 'rollout' && <div className="control-section"><label className="control-field"><span>maxSurge</span><select value={state.maxSurge} onChange={(event) => setState((current) => ({ ...current, maxSurge: Number(event.target.value) }))}><option value={0}>0</option><option value={1}>1</option><option value={2}>2</option></select></label><label className="control-field"><span>maxUnavailable</span><select value={state.maxUnavailable} onChange={(event) => setState((current) => ({ ...current, maxUnavailable: Number(event.target.value) }))}><option value={0}>0</option><option value={1}>1</option></select></label><button className="control-action primary-control" onClick={() => setState((current) => ({ ...current, previousVersion: current.currentVersion, targetVersion: 'v2.0.0', rolloutActive: true }))}><Zap size={14} /> Deploy v2.0.0</button><button className="control-action" onClick={() => setState((current) => ({ ...current, targetVersion: current.previousVersion, rolloutActive: true }))}><RotateCcw size={14} /> Roll back</button></div>}
           {(kind === 'pods' || kind === 'deployments') && <div className="control-section">{kind === 'pods' && <button className="control-action danger-control" onClick={() => updatePod((pod) => ({ ...pod, status: 'CrashLoopBackOff', ready: false, age: 0 }))}><TriangleAlert size={14} /> Crash container</button>}<button className="control-action" onClick={deletePod}><Trash2 size={14} /> Delete selected Pod</button></div>}
           {kind === 'troubleshooting' && <div className="control-section"><button className="control-action primary-control" onClick={() => updatePod((pod) => ({ ...pod, httpStatus: 200 }))}><Check size={14} /> Fix selected application</button><button className="control-action" onClick={() => updatePod((pod) => ({ ...pod, httpStatus: 502 }))}><ShieldAlert size={14} /> Return 502 from selected</button><button className="control-action" onClick={() => updatePod((pod) => ({ ...pod, ready: !pod.ready }))}><CircleDot size={14} /> Toggle selected readiness</button></div>}
-          <div className="try-this"><Info size={16} /><div><span>TRY THIS</span><p>{task}</p></div></div>
+          <details className="try-this lab-goal"><summary><Info size={16} /><span>LAB GOAL</span></summary><p>{task}</p></details>
           {selectedPod && <div className="object-inspector"><div><span className="eyebrow">SELECTED OBJECT</span><Code2 size={15} /></div><strong>{selectedPod.name}</strong><dl><div><dt>Phase</dt><dd>{selectedPod.status}</dd></div><div><dt>Ready</dt><dd>{String(selectedPod.ready)}</dd></div><div><dt>Version</dt><dd>{selectedPod.version}</dd></div><div><dt>Node</dt><dd>{selectedPod.nodeId ?? 'unassigned'}</dd></div><div><dt>Restarts</dt><dd>{selectedPod.restarts}</dd></div><div><dt>HTTP status</dt><dd>{selectedPod.httpStatus}</dd></div></dl></div>}
         </aside>
       </div>

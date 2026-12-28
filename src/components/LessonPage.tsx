@@ -40,10 +40,15 @@ export function LessonPage({ lesson, complete, onToggleComplete, onBack, onOpenL
             <button role="tab" aria-selected={tab === 'objectives'} className={tab === 'objectives' ? 'active' : ''} onClick={() => setTab('objectives')}><ListChecks size={14} /> Goals</button>
           </div>
           {tab === 'concept' && <div className="inspector-content">
-            <div className="concept-callout"><Lightbulb size={18} /><strong>The mental model</strong></div>
+            <div className="concept-callout"><Lightbulb size={18} /><strong>The key idea</strong></div>
             <p>{lesson.explanation}</p>
-            {guide.explanation.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            <div className="sre-callout"><Target size={18} /><div><strong>Why SREs care</strong><p>{lesson.sre}</p></div></div>
+            <details className="learn-more">
+              <summary>Learn more about this concept <ChevronRight size={14} /></summary>
+              <div className="learn-more-body">
+                {guide.explanation.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                <div className="sre-callout"><Target size={18} /><div><strong>Why SREs care</strong><p>{lesson.sre}</p></div></div>
+              </div>
+            </details>
           </div>}
           {tab === 'yaml' && <div className="inspector-content"><div className="concept-callout"><FileCode2 size={18} /><strong>Configuration, not magic</strong></div><p>Compare this configuration with the objects in the simulator.</p><pre className="yaml-block"><code>{guide.yaml}</code></pre>{guide.source && <a className="source-link" href={guide.source.url} target="_blank" rel="noreferrer">{guide.source.label}<ExternalLink size={13} /></a>}</div>}
           {tab === 'objectives' && <div className="inspector-content"><div className="concept-callout"><ListChecks size={18} /><strong>Prove your understanding</strong></div><div className="objective-list">{guide.objectives.map((objective, index) => <div key={objective}><span>0{index + 1}</span><p>{objective}</p></div>)}</div><div className="prediction-card"><FlaskConical size={18} /><strong>Predict before you click</strong><p>{guide.prediction}</p></div></div>}

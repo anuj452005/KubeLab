@@ -557,6 +557,18 @@ body { font-size: 16px; }
 .skip-link { position: fixed; left: 16px; top: -60px; z-index: 100; padding: 10px 14px; border-radius: 6px; background: var(--lime); color: #142006; font-weight: 700; font-size: 13px; text-decoration: none; transition: top .15s ease; }
 .skip-link:focus { top: 12px; }
 
+.lab-goal summary { display: flex; align-items: center; gap: 7px; cursor: pointer; list-style: none; }.lab-goal summary::-webkit-details-marker { display: none; }.lab-goal > p { margin: 10px 0 0; }
+
+.learn-more { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 15px; }
+.learn-more summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--teal); font-size: 12px; font-weight: 650; cursor: pointer; list-style: none; }.learn-more summary::-webkit-details-marker { display: none; }.learn-more summary svg { transition: transform .16s ease; }.learn-more[open] summary svg { transform: rotate(90deg); }.learn-more-body { padding-top: 12px; }.learn-more-body > p { color: #8fa598; font-size: 12px; line-height: 1.7; }
+
+.live-guidance { display: grid; grid-template-columns: .8fr 1.2fr 1.2fr; gap: 14px; margin: 0 0 16px; padding: 12px 14px; border: 1px solid #294233; border-radius: 7px; background: #102219; }
+.simulation-shell > .live-guidance { margin: 12px 14px 0; }
+.live-guidance > div { min-width: 0; }.live-guidance > div + div { border-left: 1px solid var(--border); padding-left: 14px; }
+.live-guidance span { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; color: #7f9b84; font: 600 9px var(--mono); letter-spacing: .7px; }.live-guidance span svg { color: var(--teal); }
+.live-guidance strong { color: #dbe8d8; font-size: 12px; line-height: 1.45; }.live-guidance p { margin: 0; color: #93a898; font-size: 11px; line-height: 1.55; }.live-guidance > div:last-child { position: relative; padding-right: 18px; }.live-guidance > div:last-child > svg { position: absolute; right: 0; top: 2px; color: var(--lime); }
+@media (max-width: 900px) { .live-guidance { grid-template-columns: 1fr; gap: 10px; }.live-guidance > div + div { border-left: 0; border-top: 1px solid var(--border); padding: 10px 0 0; } }
+
 /* Product refinement: consistent elevation, deliberate states, and technical workbenches. */
 .module, .gke-lesson-card, .lesson-inspector, .simulation-shell, .gke-simulation, .production-map { box-shadow: var(--shadow-1); }
 .gke-lesson-card:hover { box-shadow: var(--shadow-2); }

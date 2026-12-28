@@ -82,7 +82,7 @@ export function HomePage({ progress, onOpenLesson, onOpenGke }: HomePageProps) {
         <div className="hero-copy">
           <div className="hero-kicker"><span><FlaskConical size={15} /> THE HANDS-ON SRE ACADEMY</span><i /></div>
           <h1>Don't just learn Kubernetes.<br /><em>Break it. Understand it.</em></h1>
-          <p>Interactive labs that show you what Kubernetes and GKE are actually doing—one reconciliation, failed pod, and production incident at a time.</p>
+          <p>Hands-on Kubernetes and GKE labs. Change configuration, watch the system respond, and use the evidence to explain why.</p>
           <div className="hero-actions">
             <button className="button primary" onClick={() => onOpenLesson('pods')}>Start with the fundamentals <ArrowRight size={18} /></button>
             <button className="button secondary" onClick={onOpenGke}><Cloud size={17} /> Explore GKE production</button>
@@ -159,9 +159,9 @@ export function HomePage({ progress, onOpenLesson, onOpenGke }: HomePageProps) {
         <div className="gke-feature-copy">
           <span className="feature-badge"><CloudLightning size={15} /> PRODUCTION CASE STUDY</span>
           <h2>See how the pieces fit<br /><em>beyond the cluster.</em></h2>
-          <p>Follow production traffic through Cloud DNS, HTTPS load balancing, certificates, Cloud Armor, CDN, ingress, and cells. Then explore Cloud NAT, keyless identity, and regional failover.</p>
+          <p>Trace traffic through DNS, TLS, edge security, ingress, and cells. Then break NAT, identity, and regional recovery safely.</p>
           <div className="feature-points">
-            <span><ShieldCheck size={16} /> Based on public Harness architecture</span>
+            <span><ShieldCheck size={16} /> Based on production cell architecture</span>
             <span><Network size={16} /> End-to-end request and egress paths</span>
             <span><Gauge size={16} /> Real RTO/RPO and blast-radius tradeoffs</span>
           </div>
@@ -180,9 +180,9 @@ export function HomePage({ progress, onOpenLesson, onOpenGke }: HomePageProps) {
       </section>
 
       <section className="principles page-width">
-        <div><span>01</span><Container size={22} /><h3>Read the state</h3><p>Desired and observed state stay visible, so reconciliation becomes a mental model—not magic.</p></div>
-        <div><span>02</span><TriangleAlert size={22} /><h3>Cause the failure</h3><p>Crash Pods, remove nodes, break certificates, and omit NAT ranges without risking a real system.</p></div>
-        <div><span>03</span><Gauge size={22} /><h3>Explain the response</h3><p>Every transition includes controller reasoning, production relevance, and evidence for your next debugging step.</p></div>
+        <div><span>01</span><Container size={22} /><h3>Read the state</h3><p>See desired and observed state change together.</p></div>
+        <div><span>02</span><TriangleAlert size={22} /><h3>Cause the failure</h3><p>Trigger failures and inspect the actual transitions.</p></div>
+        <div><span>03</span><Gauge size={22} /><h3>Explain the response</h3><p>Use events, state, and YAML to explain the result.</p></div>
       </section>
     </>
   );
