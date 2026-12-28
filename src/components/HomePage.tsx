@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { getModuleLessons, lessons, modules } from '../data/curriculum';
 import type { LearningProgress } from '../state/progress';
+import { FollowOnX } from './FollowOnX';
 
 interface HomePageProps {
   progress: LearningProgress;
@@ -109,6 +110,8 @@ export function HomePage({ progress, onOpenLesson, onOpenGke }: HomePageProps) {
         <div><strong>{completed}</strong><span>completed by you</span></div>
         <p><Sparkles size={16} /> Built for understanding,<br />not collecting certificates.</p>
       </section>
+
+      <FollowOnX />
 
       <section className="roadmap-section page-width" id="roadmap">
         <div className="section-heading">
