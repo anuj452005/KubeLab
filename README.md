@@ -10,7 +10,7 @@ Every scenario runs locally in the browser with a deterministic simulator. No Ku
 
 ![Animated KubeLab product tour](docs/assets/kubelab-demo.gif)
 
-The animated preview plays directly in this README. **[Download the full MP4](https://raw.githubusercontent.com/anuj452005/KubeLab/main/docs/assets/kubelab-demo.mp4)** for a higher-resolution version.
+The animated preview plays directly in this README. **[Download the full MP4](https://github.com/anuj452005/KubeLab/raw/refs/heads/main/docs/assets/kubelab-demo.mp4)** for a higher-resolution version.
 
 This 65-second captioned walkthrough covers Pod crash recovery, rolling updates and rollback, Cloud NAT troubleshooting, and regional disaster recovery.
 
