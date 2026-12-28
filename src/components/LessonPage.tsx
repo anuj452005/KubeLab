@@ -58,7 +58,7 @@ export function LessonPage({ lesson, complete, onToggleComplete, onBack, onOpenL
         </aside>
 
         <section className="lab-stage">
-          {isGke ? <GkeLab kind={lesson.lab} /> : <CoreLab kind={lesson.lab} />}
+          {isGke ? <GkeLab key={lesson.lab} kind={lesson.lab} /> : <CoreLab key={lesson.lab} kind={lesson.lab} />}
         </section>
       </div>
 

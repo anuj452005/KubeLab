@@ -10,7 +10,7 @@ export function PodTutorial({ steps, step, completed, onSkip, onReplay, onNaviga
   onNavigate: (direction: -1 | 1) => void;
 }) {
   if (completed) {
-    return <div className="tutorial-banner tutorial-complete" role="status"><CheckCircle2 size={19} /><div><strong>Tutorial complete</strong><p>You restarted a container, verified readiness, and inspected its endpoint.</p></div><button onClick={onReplay}><GraduationCap size={14} /> Replay tutorial</button></div>;
+    return <div className="tutorial-banner tutorial-complete" role="status"><CheckCircle2 size={19} /><div><strong>Tutorial complete</strong><p>You completed every guided action and inspected the resulting system state.</p></div><button onClick={onReplay}><GraduationCap size={14} /> Replay tutorial</button></div>;
   }
   if (step === null) return null;
   const current = steps[step];

@@ -38,6 +38,25 @@ function statusClass(status: Pod['status'], ready: boolean) {
   return 'failed';
 }
 
+function matchesCoreStep(action: string, state: ClusterState) {
+  const pods = state.pods;
+  const has = (status: Pod['status']) => pods.some((pod) => pod.status === status);
+  const readyCount = pods.filter((pod) => pod.ready && pod.status === 'Running').length;
+  switch (action) {
+    case 'pending': return has('Pending');
+    case 'creating': return has('ContainerCreating');
+    case 'unready': return pods.some((pod) => pod.status === 'Running' && !pod.ready);
+    case 'ready': return readyCount === state.desiredReplicas;
+    case 'scale-ready': return pods.length === state.desiredReplicas && pods.every((pod) => pod.status === 'Running' && pod.ready);
+    case 'coexist': return pods.some((pod) => pod.version === 'v1.0.0') && pods.some((pod) => pod.version === 'v2.0.0');
+    case 'rollout-ready': return state.rolloutActive && pods.some((pod) => pod.version === 'v2.0.0' && pod.status === 'Running' && pod.ready);
+    case 'rollback-ready': return pods.length === state.desiredReplicas && pods.every((pod) => pod.version === 'v1.0.0' && pod.status === 'Running' && pod.ready);
+    case 'unknown': return has('Unknown');
+    case 'terminating': return has('Terminating');
+    default: return false;
+  }
+}
+
 export function CoreLab({ kind }: { kind: LabKind }) {
   const [state, setState] = useState<ClusterState>(() => initialState(kind));
   const [playing, setPlaying] = useState(false);
@@ -46,7 +65,7 @@ export function CoreLab({ kind }: { kind: LabKind }) {
   const [requestCount, setRequestCount] = useState(0);
   const [showAllEvents, setShowAllEvents] = useState(false);
   const [workbenchResetKey, setWorkbenchResetKey] = useState(0);
-  const [workbenchTab, setWorkbenchTab] = useState<'events' | 'terminal' | 'metrics'>('events');
+  const [, setWorkbenchTab] = useState<'events' | 'terminal' | 'metrics'>('events');
   const [playbackNotice, setPlaybackNotice] = useState<string | null>(null);
   const tutorialSteps = coreTutorialSteps[kind] ?? [];
 
@@ -86,39 +105,6 @@ export function CoreLab({ kind }: { kind: LabKind }) {
     return () => window.clearInterval(timer);
   }, [playing]);
 
-  useEffect(() => {
-    if (!currentStep || tutorial.reviewMode) return;
-    const pods = state.pods;
-    const has = (status: Pod['status']) => pods.some((pod) => pod.status === status);
-    const action = currentStep.action;
-    const readyCount = pods.filter((pod) => pod.ready && pod.status === 'Running').length;
-    const matches =
-      (action === 'crash' && has('CrashLoopBackOff')) ||
-      (action === 'delete' && pods.length < state.desiredReplicas) ||
-      (action === 'pending' && has('Pending')) ||
-      (action === 'creating' && has('ContainerCreating')) ||
-      (action === 'unready' && pods.some((pod) => pod.status === 'Running' && !pod.ready)) ||
-      (action === 'ready' && readyCount === state.desiredReplicas) ||
-      (action === 'selector-payments' && state.serviceSelector.app === 'payments') ||
-      (action === 'selector-api' && state.serviceSelector.app === 'api') ||
-      (action === 'readiness-off' && pods.some((pod) => !pod.ready)) ||
-      (action === 'replicas-high' && state.desiredReplicas === 30) ||
-      (action === 'replicas-low' && state.desiredReplicas === 3) ||
-      (action === 'deploy' && state.rolloutActive && state.targetVersion === 'v2.0.0') ||
-      (action === 'coexist' && pods.some((pod) => pod.version === 'v1.0.0') && pods.some((pod) => pod.version === 'v2.0.0')) ||
-      (action === 'rollback' && state.rolloutActive && state.targetVersion === 'v1.0.0') ||
-      (action === 'rollback-ready' && pods.every((pod) => pod.version === 'v1.0.0' && pod.ready)) ||
-      (action === 'node-fail' && state.nodes.some((node) => !node.online)) ||
-      (action === 'unknown' && has('Unknown')) ||
-      (action === 'terminating' && has('Terminating')) ||
-      (action === 'drain' && state.nodes.some((node) => node.cordoned)) ||
-      (action === 'app-error' && pods.some((pod) => pod.httpStatus === 502)) ||
-      (action === 'app-fix' && pods.every((pod) => pod.httpStatus === 200)) ||
-      (action === 'terminal' && workbenchTab === 'terminal') ||
-      (action === 'metrics' && workbenchTab === 'metrics');
-    if (matches) completeAction(action);
-  }, [state, currentStep, workbenchTab, tutorial.reviewMode]);
-
   const endpoints = getReadyEndpoints(state);
   const readyPods = state.pods.filter((pod) => pod.ready && pod.status === 'Running').length;
   const selectedPod = state.pods.find((pod) => pod.id === selectedPodId) ?? state.pods[0];
@@ -136,7 +122,7 @@ export function CoreLab({ kind }: { kind: LabKind }) {
   useEffect(() => {
     if (!tutorialTarget) return;
     const target = document.querySelector(`[data-tutorial="${tutorialTarget}"]`);
-    target?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    target?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
   }, [tutorialTarget]);
 
   useEffect(() => {
@@ -150,6 +136,12 @@ export function CoreLab({ kind }: { kind: LabKind }) {
     if (!isSettled) setPlaybackNotice(null);
   }, [isSettled]);
 
+  const advanceOneStep = () => {
+    const next = advanceCluster(state);
+    setState(next);
+    if (currentStep && matchesCoreStep(currentStep.action, next)) completeAction(currentStep.action);
+  };
+
   const sendRequest = () => {
     const response = routeServiceRequest(state, requestCount);
     setRequestCount((current) => current + 1);
@@ -161,10 +153,12 @@ export function CoreLab({ kind }: { kind: LabKind }) {
         text: `${response.status} from ${response.pod.name} · selected from ${getReadyEndpoints(state).length} ready endpoints; application HTTP status was returned unchanged.`,
       });
     }
-    if (currentStep?.action.startsWith('request')) completeAction(currentStep.action);
+    const action = currentStep?.action;
+    if ((action === 'request-ok' && response.status === 200) || ((action === 'request-error' || action === 'request-failure') && response.status >= 500)) completeAction(action);
   };
 
-  const updatePod = (update: (pod: Pod) => Pod) => {
+  const updatePod = (update: (pod: Pod) => Pod, action?: string) => {
+    if (action) completeAction(action);
     setState((current) => {
       const target = current.pods.find((pod) => pod.id === selectedPodId) ?? current.pods[0];
       if (!target) return current;
@@ -172,7 +166,10 @@ export function CoreLab({ kind }: { kind: LabKind }) {
     });
   };
 
+  const toggleSelectedReadiness = () => updatePod((pod) => ({ ...pod, ready: !pod.ready }), selectedPod?.ready ? 'readiness-off' : 'readiness-on');
+
   const crashContainer = () => {
+    completeAction('crash');
     setState((current) => {
       const target = current.pods.find((pod) => pod.id === selectedPodId) ?? current.pods[0];
       if (!target) return current;
@@ -191,13 +188,19 @@ export function CoreLab({ kind }: { kind: LabKind }) {
     });
   };
 
-  const deletePod = () => setState((current) => ({ ...current, pods: current.pods.filter((pod) => pod.id !== (selectedPodId ?? current.pods[0]?.id)) }));
+  const deletePod = () => {
+    completeAction('delete');
+    setState((current) => ({ ...current, pods: current.pods.filter((pod) => pod.id !== (selectedPodId ?? current.pods[0]?.id)) }));
+  };
   const updateNode = (nodeId: string, update: Partial<ClusterState['nodes'][number]>) => setState((current) => ({ ...current, nodes: current.nodes.map((node) => node.id === nodeId ? { ...node, ...update } : node) }));
-  const drainNode = (nodeId: string) => setState((current) => ({
-    ...current,
-    nodes: current.nodes.map((node) => node.id === nodeId ? { ...node, cordoned: true } : node),
-    pods: current.pods.map((pod) => pod.nodeId === nodeId ? { ...pod, status: 'Terminating', ready: false, terminationTicks: 0 } : pod),
-  }));
+  const drainNode = (nodeId: string) => {
+    completeAction('drain');
+    setState((current) => ({
+      ...current,
+      nodes: current.nodes.map((node) => node.id === nodeId ? { ...node, cordoned: true } : node),
+      pods: current.pods.map((pod) => pod.nodeId === nodeId ? { ...pod, status: 'Terminating', ready: false, terminationTicks: 0 } : pod),
+    }));
+  };
   const nodeUsage = (nodeId: string) => state.pods.filter((pod) => pod.nodeId === nodeId).reduce((sum, pod) => sum + pod.cpu, 0);
 
   return (
@@ -215,7 +218,7 @@ export function CoreLab({ kind }: { kind: LabKind }) {
             else if (isSettled) setPlaybackNotice('Cluster is already stable. Trigger an action to continue.');
             else setPlaying(true);
           }}>{playing ? <Pause size={15} /> : <Play size={15} />}{playing ? 'Pause' : 'Run'}</button>
-          <button className={tutorialTarget === 'step' ? 'tutorial-target' : ''} data-tutorial="step" onClick={() => setState((current) => advanceCluster(current))} title="Advance one reconciliation step"><StepForward size={16} /><span>Step</span></button>
+          <button className={tutorialTarget === 'step' ? 'tutorial-target' : ''} data-tutorial="step" onClick={advanceOneStep} title="Advance one reconciliation step"><StepForward size={16} /><span>Step</span></button>
           <button className={tutorialTarget === 'reset' ? 'tutorial-target' : ''} data-tutorial="reset" onClick={resetSimulation} title="Reset simulation"><RefreshCcw size={15} /><span>Reset</span></button>
           {tutorialSteps.length > 0 && <button className="guide-button" onClick={startTutorial}><GraduationCap size={15} /><span>Guide me</span></button>}
         </div>
@@ -253,7 +256,7 @@ export function CoreLab({ kind }: { kind: LabKind }) {
                   ))}
                   {state.pods.filter((pod) => !pod.nodeId).length === 0 && state.pods.filter((pod) => pod.nodeId === node.id).length === 0 && <div className="empty-node"><CloudCog size={20} /><span>Available capacity</span></div>}
                 </div>
-                {kind === 'nodes' && <div className="node-actions"><button className={tutorialTarget === 'node-fail' ? 'tutorial-target' : ''} data-tutorial="node-fail" onClick={() => updateNode(node.id, { online: !node.online })}>{node.online ? <ServerCrash size={12} /> : <Zap size={12} />}{node.online ? 'Fail' : 'Recover'}</button><button onClick={() => updateNode(node.id, { cordoned: !node.cordoned })}>{node.cordoned ? 'Uncordon' : 'Cordon'}</button><button className={tutorialTarget === 'drain' ? 'tutorial-target' : ''} data-tutorial="drain" disabled={!node.online} onClick={() => drainNode(node.id)}>Drain</button></div>}
+                {kind === 'nodes' && <div className="node-actions"><button className={tutorialTarget === 'node-fail' ? 'tutorial-target' : ''} data-tutorial="node-fail" onClick={() => { updateNode(node.id, { online: !node.online }); completeAction(node.online ? 'node-fail' : 'node-recover'); }}>{node.online ? <ServerCrash size={12} /> : <Zap size={12} />}{node.online ? 'Fail' : 'Recover'}</button><button onClick={() => updateNode(node.id, { cordoned: !node.cordoned })}>{node.cordoned ? 'Uncordon' : 'Cordon'}</button><button className={tutorialTarget === 'drain' ? 'tutorial-target' : ''} data-tutorial="drain" disabled={!node.online} onClick={() => drainNode(node.id)}>Drain</button></div>}
               </div>
             ))}
           </div>
@@ -262,17 +265,17 @@ export function CoreLab({ kind }: { kind: LabKind }) {
 
         <aside className="lab-controls">
           <div className="control-section"><span className="eyebrow">EXPERIMENT CONTROLS</span><h3>Change the system</h3></div>
-          {(kind === 'deployments' || kind === 'scaling') && <label className={`control-field ${tutorialTarget === 'replicas' ? 'tutorial-target' : ''}`} data-tutorial="replicas"><span>Desired replicas <strong>{state.desiredReplicas}</strong></span><select value={state.desiredReplicas} onChange={(event) => setState((current) => ({ ...current, desiredReplicas: Number(event.target.value) }))}>{[1, 3, 5, 8, 12, 20, 24, 30].map((count) => <option key={count} value={count}>{count} replicas</option>)}</select><ChevronDown size={14} /></label>}
-          {kind === 'services' && <div className="control-section"><label className={`control-field ${tutorialTarget === 'selector' ? 'tutorial-target' : ''}`} data-tutorial="selector"><span>Service selector</span><select value={state.serviceSelector.app} onChange={(event) => setState((current) => ({ ...current, serviceSelector: { app: event.target.value } }))}><option value="api">app=api</option><option value="payments">app=payments</option></select><ChevronDown size={14} /></label><button className={`control-action ${tutorialTarget === 'readiness' ? 'tutorial-target' : ''}`} data-tutorial="readiness" onClick={() => updatePod((pod) => ({ ...pod, ready: !pod.ready }))}><CircleDot size={14} /> Toggle selected readiness</button></div>}
-          {kind === 'rollout' && <div className="control-section"><label className="control-field"><span>maxSurge</span><select value={state.maxSurge} onChange={(event) => setState((current) => ({ ...current, maxSurge: Number(event.target.value) }))}><option value={0}>0</option><option value={1}>1</option><option value={2}>2</option></select></label><label className="control-field"><span>maxUnavailable</span><select value={state.maxUnavailable} onChange={(event) => setState((current) => ({ ...current, maxUnavailable: Number(event.target.value) }))}><option value={0}>0</option><option value={1}>1</option></select></label><button className={`control-action primary-control ${tutorialTarget === 'deploy' ? 'tutorial-target' : ''}`} data-tutorial="deploy" onClick={() => setState((current) => ({ ...current, previousVersion: current.currentVersion, targetVersion: 'v2.0.0', rolloutActive: true }))}><Zap size={14} /> Deploy v2.0.0</button><button className={`control-action ${tutorialTarget === 'rollback' ? 'tutorial-target' : ''}`} data-tutorial="rollback" onClick={() => setState((current) => ({ ...current, targetVersion: current.previousVersion, rolloutActive: true }))}><RotateCcw size={14} /> Roll back</button></div>}
+          {(kind === 'deployments' || kind === 'scaling') && <label className={`control-field ${tutorialTarget === 'replicas' ? 'tutorial-target' : ''}`} data-tutorial="replicas"><span>Desired replicas <strong>{state.desiredReplicas}</strong></span><select value={state.desiredReplicas} onChange={(event) => { const replicas = Number(event.target.value); setState((current) => ({ ...current, desiredReplicas: replicas })); completeAction(replicas === 30 ? 'replicas-high' : replicas === 3 ? 'replicas-low' : 'replicas-other'); }}>{[1, 3, 5, 8, 12, 20, 24, 30].map((count) => <option key={count} value={count}>{count} replicas</option>)}</select><ChevronDown size={14} /></label>}
+          {kind === 'services' && <div className="control-section"><label className={`control-field ${tutorialTarget === 'selector' ? 'tutorial-target' : ''}`} data-tutorial="selector"><span>Service selector</span><select value={state.serviceSelector.app} onChange={(event) => { const selector = event.target.value; setState((current) => ({ ...current, serviceSelector: { app: selector } })); completeAction(`selector-${selector}`); }}><option value="api">app=api</option><option value="payments">app=payments</option></select><ChevronDown size={14} /></label><button className={`control-action ${tutorialTarget === 'readiness' ? 'tutorial-target' : ''}`} data-tutorial="readiness" onClick={toggleSelectedReadiness}><CircleDot size={14} /> Toggle selected readiness</button></div>}
+          {kind === 'rollout' && <div className="control-section"><label className="control-field"><span>maxSurge</span><select value={state.maxSurge} onChange={(event) => setState((current) => ({ ...current, maxSurge: Number(event.target.value) }))}><option value={0}>0</option><option value={1}>1</option><option value={2}>2</option></select></label><label className="control-field"><span>maxUnavailable</span><select value={state.maxUnavailable} onChange={(event) => setState((current) => ({ ...current, maxUnavailable: Number(event.target.value) }))}><option value={0}>0</option><option value={1}>1</option></select></label><button className={`control-action primary-control ${tutorialTarget === 'deploy' ? 'tutorial-target' : ''}`} data-tutorial="deploy" onClick={() => { setState((current) => ({ ...current, previousVersion: current.currentVersion, targetVersion: 'v2.0.0', rolloutActive: true })); completeAction('deploy'); }}><Zap size={14} /> Deploy v2.0.0</button><button className={`control-action ${tutorialTarget === 'rollback' ? 'tutorial-target' : ''}`} data-tutorial="rollback" onClick={() => { setState((current) => ({ ...current, targetVersion: current.previousVersion, rolloutActive: true })); completeAction('rollback'); }}><RotateCcw size={14} /> Roll back</button></div>}
           {(kind === 'pods' || kind === 'deployments') && <div className="control-section">{kind === 'pods' && <button className={`control-action danger-control ${tutorialTarget === 'crash' ? 'tutorial-target' : ''}`} data-tutorial="crash" onClick={crashContainer}><TriangleAlert size={14} /> Crash container</button>}<button className={`control-action ${tutorialTarget === 'delete' ? 'tutorial-target' : ''}`} data-tutorial="delete" onClick={deletePod}><Trash2 size={14} /> Delete selected Pod</button></div>}
-          {kind === 'troubleshooting' && <div className="control-section"><button className={`control-action primary-control ${tutorialTarget === 'app-fix' ? 'tutorial-target' : ''}`} data-tutorial="app-fix" onClick={() => updatePod((pod) => ({ ...pod, httpStatus: 200 }))}><Check size={14} /> Fix selected application</button><button className={`control-action ${tutorialTarget === 'app-error' ? 'tutorial-target' : ''}`} data-tutorial="app-error" onClick={() => updatePod((pod) => ({ ...pod, httpStatus: 502 }))}><ShieldAlert size={14} /> Return 502 from selected</button><button className={`control-action ${tutorialTarget === 'readiness' ? 'tutorial-target' : ''}`} data-tutorial="readiness" onClick={() => updatePod((pod) => ({ ...pod, ready: !pod.ready }))}><CircleDot size={14} /> Toggle selected readiness</button></div>}
+          {kind === 'troubleshooting' && <div className="control-section"><button className={`control-action primary-control ${tutorialTarget === 'app-fix' ? 'tutorial-target' : ''}`} data-tutorial="app-fix" onClick={() => updatePod((pod) => ({ ...pod, httpStatus: 200 }), 'app-fix')}><Check size={14} /> Fix selected application</button><button className={`control-action ${tutorialTarget === 'app-error' ? 'tutorial-target' : ''}`} data-tutorial="app-error" onClick={() => updatePod((pod) => ({ ...pod, httpStatus: 502 }), 'app-error')}><ShieldAlert size={14} /> Return 502 from selected</button><button className={`control-action ${tutorialTarget === 'readiness' ? 'tutorial-target' : ''}`} data-tutorial="readiness" onClick={toggleSelectedReadiness}><CircleDot size={14} /> Toggle selected readiness</button></div>}
           <details className="try-this lab-goal"><summary><Info size={16} /><span>LAB GOAL</span></summary><p>{task}</p></details>
           {selectedPod && <div className="object-inspector"><div><span className="eyebrow">SELECTED OBJECT</span><Code2 size={15} /></div><strong>{selectedPod.name}</strong><dl><div><dt>Phase</dt><dd>{selectedPod.status}</dd></div><div><dt>Ready</dt><dd>{String(selectedPod.ready)}</dd></div><div><dt>Version</dt><dd>{selectedPod.version}</dd></div><div><dt>Node</dt><dd>{selectedPod.nodeId ?? 'unassigned'}</dd></div><div><dt>Restarts</dt><dd>{selectedPod.restarts}</dd></div><div><dt>HTTP status</dt><dd>{selectedPod.httpStatus}</dd></div></dl></div>}
         </aside>
       </div>
 
-      <LabWorkbench key={workbenchResetKey} state={state} events={eventList} totalEvents={state.events.length} showAllEvents={showAllEvents} onToggleEvents={() => setShowAllEvents((value) => !value)} onTabChange={setWorkbenchTab} tutorialTarget={tutorialTarget} evidenceKind={currentStep?.evidence} />
+      <LabWorkbench key={workbenchResetKey} state={state} events={eventList} totalEvents={state.events.length} showAllEvents={showAllEvents} onToggleEvents={() => setShowAllEvents((value) => !value)} onTabChange={(tab) => { setWorkbenchTab(tab); if (currentStep?.action === tab) completeAction(tab); }} tutorialTarget={tutorialTarget} evidenceKind={currentStep?.evidence} />
     </div>
   );
 }
