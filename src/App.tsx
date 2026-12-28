@@ -53,7 +53,6 @@ export default function App() {
         <div className="topbar-actions">
           <span className="system-status"><i /> Simulator online</span>
           <button className="command-button" aria-label="Open current lesson" onClick={() => openLesson(activeLesson.id)}><Command size={15} /><span>K</span></button>
-          <button className="avatar" onClick={() => navigate('home')} aria-label="Your learning profile">AK</button>
         </div>
       </header>
 

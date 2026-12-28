@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Activity, BarChart3, ChevronDown, TerminalSquare } from 'lucide-react';
 import { getReadyEndpoints, type ClusterEvent, type ClusterState } from '../simulation/engine';
 
-type WorkbenchTab = 'events' | 'terminal' | 'metrics';
+export type WorkbenchTab = 'events' | 'terminal' | 'metrics';
 type TerminalCommand = 'endpoints' | 'pods' | 'events';
 
 interface LabWorkbenchProps {
@@ -11,6 +11,8 @@ interface LabWorkbenchProps {
   totalEvents: number;
   showAllEvents: boolean;
   onToggleEvents: () => void;
+  onTabChange?: (tab: WorkbenchTab) => void;
+  tutorialTarget?: string | null;
 }
 
 interface MetricSample {
@@ -19,7 +21,7 @@ interface MetricSample {
   endpoints: number;
 }
 
-export function LabWorkbench({ state, events, totalEvents, showAllEvents, onToggleEvents }: LabWorkbenchProps) {
+export function LabWorkbench({ state, events, totalEvents, showAllEvents, onToggleEvents, onTabChange, tutorialTarget }: LabWorkbenchProps) {
   const [tab, setTab] = useState<WorkbenchTab>('events');
   const [command, setCommand] = useState<TerminalCommand>('endpoints');
   const [samples, setSamples] = useState<MetricSample[]>([]);
@@ -27,6 +29,10 @@ export function LabWorkbench({ state, events, totalEvents, showAllEvents, onTogg
   const readyPods = state.pods.filter((pod) => pod.ready && pod.status === 'Running').length;
   const readiness = state.desiredReplicas ? Math.round((readyPods / state.desiredReplicas) * 100) : 100;
   const endpointCoverage = state.desiredReplicas ? Math.round((endpoints.length / state.desiredReplicas) * 100) : 100;
+
+  useEffect(() => {
+    onTabChange?.(tab);
+  }, [tab, onTabChange]);
 
   useEffect(() => {
     setSamples((current) => [
@@ -39,14 +45,14 @@ export function LabWorkbench({ state, events, totalEvents, showAllEvents, onTogg
     <div className="lab-workbench">
       <div className="workbench-tabs" role="tablist" aria-label="Simulation workbench">
         <button role="tab" aria-selected={tab === 'events'} className={tab === 'events' ? 'active' : ''} onClick={() => setTab('events')}><Activity size={14} /> Controller events</button>
-        <button role="tab" aria-selected={tab === 'terminal'} className={tab === 'terminal' ? 'active' : ''} onClick={() => setTab('terminal')}><TerminalSquare size={14} /> kubectl terminal</button>
+        <button role="tab" aria-selected={tab === 'terminal'} className={`${tab === 'terminal' ? 'active' : ''} ${tutorialTarget === 'terminal' ? 'tutorial-target' : ''}`} data-tutorial="terminal" onClick={() => setTab('terminal')}><TerminalSquare size={14} /> kubectl terminal</button>
         <button role="tab" aria-selected={tab === 'metrics'} className={tab === 'metrics' ? 'active' : ''} onClick={() => setTab('metrics')}><BarChart3 size={14} /> Live metrics</button>
         <span>tick {state.tick}</span>
       </div>
 
       {tab === 'events' && <div className="event-timeline">
         <div className="event-list">
-          {events.map((event) => <div className={`event-item ${event.tone}`} key={event.id}><span className="event-tick">T{String(event.tick).padStart(2, '0')}</span><i /><div><strong>{event.message}</strong><p>{event.detail}</p></div></div>)}
+          {events.map((event, index) => <div className={`event-item ${event.tone} ${tutorialTarget && index === 0 ? 'evidence-event' : ''}`} key={event.id}><span className="event-tick">T{String(event.tick).padStart(2, '0')}</span><i /><div><strong>{event.message}</strong><p>{event.detail}</p></div></div>)}
         </div>
         {totalEvents > 5 && <button className="show-events" onClick={onToggleEvents}>{showAllEvents ? 'Show recent only' : `Show all ${totalEvents} events`}<ChevronDown size={13} /></button>}
       </div>}
