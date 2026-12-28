@@ -1,17 +1,36 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Check, ExternalLink, Users } from 'lucide-react';
 
 const profileUrl = 'https://x.com/anujtr455';
 const followUrl = 'https://x.com/intent/follow?screen_name=anujtr455';
 const liveAppUrl = 'https://kubelab-anujtr455.vercel.app';
-const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent('I am learning Kubernetes and GKE production engineering with hands-on failure simulations in KubeLab. Break systems, inspect the evidence, and recover safely.')}&url=${encodeURIComponent(liveAppUrl)}`;
+const postIntentUrl = `https://x.com/intent/post?text=${encodeURIComponent('Following @anujtr455 for Kubernetes and GKE production-engineering notes and the KubeLab build journey.')}`;
+export const followCompletionKey = 'kubelab-x-follow-complete-v1';
+
+function hasCompletedFollowFlow() {
+  try { return localStorage.getItem(followCompletionKey) === 'true'; } catch { return false; }
+}
 
 function XMark({ size = 18 }: { size?: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" /></svg>;
 }
 
 export function FollowOnX() {
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<'follow' | 'confirm' | 'post' | 'complete'>(() => hasCompletedFollowFlow() ? 'complete' : 'follow');
+  const [postLink, setPostLink] = useState('');
+  const [error, setError] = useState('');
+
+  const submitPost = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const value = postLink.trim();
+    if (!/^https:\/\/(?:www\.)?(?:x\.com|twitter\.com)\/[A-Za-z0-9_]{1,15}\/status\/\d+(?:[/?#].*)?$/.test(value)) {
+      setError('Enter a valid X post link, such as https://x.com/username/status/123456789.');
+      return;
+    }
+    try { localStorage.setItem(followCompletionKey, 'true'); } catch { /* Storage can be unavailable in private browsing. */ }
+    setError('');
+    setStep('complete');
+  };
 
   return (
     <section className="follow-section page-width" aria-labelledby="follow-heading">
@@ -24,27 +43,40 @@ export function FollowOnX() {
       </div>
 
       <div className="follow-card">
-        <div className="follow-card-top"><span>{step === 3 ? 'YOU ARE ALL SET' : `STEP ${step} OF 2`}</span><div className="follow-progress" aria-hidden="true"><i className="complete" /><i className={step >= 2 ? 'complete' : ''} /></div></div>
-        {step === 1 && <div className="follow-step">
+        <div className="follow-card-top"><span>{step === 'complete' ? 'WEBSITE UNLOCKED' : step === 'confirm' ? 'CONFIRM FOLLOW' : step === 'post' ? 'STEP 2 OF 2' : 'STEP 1 OF 2'}</span><div className="follow-progress" aria-hidden="true"><i className="complete" /><i className={step === 'post' || step === 'complete' ? 'complete' : ''} /></div></div>
+        {step === 'follow' && <div className="follow-step">
           <span className="follow-step-icon"><XMark size={24} /></span>
           <h3>Follow @anujtr455</h3>
-          <p>Open the profile on X and tap Follow for new labs and build notes. Come back here when you are done.</p>
-          <a className="follow-primary-action" href={followUrl} target="_blank" rel="noreferrer" onClick={() => setStep(2)}><XMark size={17} /> Follow on X <ArrowRight size={16} /></a>
-          <span className="follow-hint">Opens X in a new tab. No sign-in or verification is required here.</span>
+          <p>Open the profile on X and tap Follow for new labs and build notes. Return here after following.</p>
+          <a className="follow-primary-action" href={followUrl} target="_blank" rel="noreferrer" onClick={() => setStep('confirm')}><XMark size={17} /> Follow on X <ArrowRight size={16} /></a>
+          <span className="follow-hint">X opens in a new tab. Come back here to confirm.</span>
         </div>}
-        {step === 2 && <div className="follow-step">
-          <span className="follow-step-icon"><Users size={24} /></span>
-          <h3>Share KubeLab with your network</h3>
-          <p>Know someone learning Kubernetes or SRE? Share the live lab so they can break and recover a system too.</p>
-          <a className="follow-primary-action" href={shareUrl} target="_blank" rel="noreferrer" onClick={() => setStep(3)}><XMark size={17} /> Share on X <ArrowRight size={16} /></a>
-          <button className="follow-back" onClick={() => setStep(1)}><ArrowLeft size={13} /> Back to follow</button>
+        {step === 'confirm' && <div className="follow-step">
+          <span className="follow-step-icon"><Check size={24} /></span>
+          <h3>Have you followed @anujtr455?</h3>
+          <p>Confirm below to continue to the required X post link.</p>
+          <button className="follow-primary-action follow-confirm" onClick={() => setStep('post')}>Yes, I followed <ArrowRight size={16} /></button>
+          <button className="follow-back" onClick={() => setStep('follow')}><ArrowLeft size={13} /> Back to follow</button>
         </div>}
-        {step === 3 && <div className="follow-step follow-thanks">
+        {step === 'post' && <div className="follow-step">
+          <span className="follow-step-icon"><XMark size={24} /></span>
+          <h3>Paste your X post link</h3>
+          <p>Share a post about following the KubeLab journey, then paste its link here to reveal the website.</p>
+          <a className="follow-post-intent" href={postIntentUrl} target="_blank" rel="noreferrer">Create a post on X <ExternalLink size={12} /></a>
+          <form className="follow-post-form" onSubmit={submitPost} noValidate>
+            <label htmlFor="x-post-link">X post link</label>
+            <input id="x-post-link" type="url" required value={postLink} onChange={(event) => { setPostLink(event.target.value); setError(''); }} placeholder="https://x.com/username/status/..." aria-describedby={error ? 'x-post-error' : undefined} />
+            {error && <p className="follow-form-error" id="x-post-error" role="alert">{error}</p>}
+            <button className="follow-primary-action follow-confirm" type="submit">Reveal KubeLab website <ArrowRight size={16} /></button>
+          </form>
+          <button className="follow-back" onClick={() => setStep('follow')}><ArrowLeft size={13} /> Back to start</button>
+        </div>}
+        {step === 'complete' && <div className="follow-step follow-thanks">
           <span className="follow-step-icon"><Check size={25} /></span>
-          <h3>Thanks for following along.</h3>
-          <p>You are ready to explore. Pick a lab, change the system, and use the evidence to explain what happened.</p>
-          <a className="follow-primary-action" href={liveAppUrl} target="_blank" rel="noreferrer">Open live KubeLab <ArrowRight size={16} /></a>
-          <button className="follow-back" onClick={() => setStep(1)}><ArrowLeft size={13} /> Back to start</button>
+          <h3>Your KubeLab website is ready.</h3>
+          <p>This step is complete in this browser. On your next visit, the website link will be available immediately.</p>
+          <a className="follow-primary-action" href={liveAppUrl} target="_blank" rel="noreferrer">Open KubeLab website <ArrowRight size={16} /></a>
+          <span className="follow-website-url">{liveAppUrl}</span>
         </div>}
       </div>
     </section>
