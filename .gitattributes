@@ -1,2 +1,4 @@
 # Keep bundled agent/design tooling out of GitHub's application language statistics.
 .claude/**/* linguist-vendored
+*.py linguist-vendored
+*.cjs linguist-vendored
