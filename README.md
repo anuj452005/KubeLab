@@ -6,6 +6,12 @@ KubeLab is an interactive, browser-based SRE learning platform. Instead of only 
 
 Every scenario runs locally in the browser with a deterministic simulator. No Kubernetes cluster, Google Cloud account, API key, or backend service is required.
 
+## Watch the product tour
+
+[![Watch the KubeLab product tour](docs/assets/kubelab-demo-poster.png)](docs/assets/kubelab-demo.mp4)
+
+**[Watch the 65-second demo](docs/assets/kubelab-demo.mp4)** — a captioned walkthrough of Pod crash recovery, rolling updates and rollback, Cloud NAT troubleshooting, and regional disaster recovery. The MP4 is included in this repository so you can watch or download it directly from GitHub.
+
 ## What you can learn
 
 - **Kubernetes fundamentals:** Linux and networking primitives, containers, Pods, probes, Deployments, Services, scheduling, and rolling updates.
