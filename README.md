@@ -6,7 +6,7 @@ KubeLab is an interactive, browser-based SRE learning platform. Instead of only 
 
 Every scenario runs locally in the browser with a deterministic simulator. No Kubernetes cluster, Google Cloud account, API key, or backend service is required.
 
-**[Open the live app on Vercel →](https://agile-agate-wg5ksjv.tmp.now)**
+**[Open the live app on Vercel →](https://kubelab-anujtr455.vercel.app)**
 
 ## Watch the product tour
 

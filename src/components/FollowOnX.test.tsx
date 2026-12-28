@@ -16,13 +16,13 @@ describe('front-page X follow flow', () => {
     expect(screen.getByText(/step 2 of 2/i)).toBeInTheDocument();
     const share = screen.getByRole('link', { name: /share on x/i });
     expect(share.getAttribute('href')).toContain('https://x.com/intent/post?text=');
-    expect(share.getAttribute('href')).toContain('agile-agate-wg5ksjv.tmp.now');
+    expect(share.getAttribute('href')).toContain('kubelab-anujtr455.vercel.app');
 
     await user.click(screen.getByRole('button', { name: /back to follow/i }));
     expect(screen.getByText(/step 1 of 2/i)).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: /follow on x/i }));
     await user.click(screen.getByRole('link', { name: /share on x/i }));
     expect(screen.getByText(/thanks for following along/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /open live kubelab/i })).toHaveAttribute('href', 'https://agile-agate-wg5ksjv.tmp.now');
+    expect(screen.getByRole('link', { name: /open live kubelab/i })).toHaveAttribute('href', 'https://kubelab-anujtr455.vercel.app');
   });
 });

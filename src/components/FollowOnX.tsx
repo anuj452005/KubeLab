@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, ExternalLink, Users } from 'lucide-react'
 
 const profileUrl = 'https://x.com/anujtr455';
 const followUrl = 'https://x.com/intent/follow?screen_name=anujtr455';
-const liveAppUrl = 'https://agile-agate-wg5ksjv.tmp.now';
+const liveAppUrl = 'https://kubelab-anujtr455.vercel.app';
 const shareUrl = `https://x.com/intent/post?text=${encodeURIComponent('I am learning Kubernetes and GKE production engineering with hands-on failure simulations in KubeLab. Break systems, inspect the evidence, and recover safely.')}&url=${encodeURIComponent(liveAppUrl)}`;
 
 function XMark({ size = 18 }: { size?: number }) {
