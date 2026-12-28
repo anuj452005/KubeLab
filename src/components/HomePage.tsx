@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import {
-  Activity, ArrowRight, ArrowUpRight, BookOpen, Boxes, Check, ChevronRight, Clock3, Cloud,
+  Activity, ArrowRight, BookOpen, Boxes, Check, ChevronRight, Clock3, Cloud,
   CloudLightning, Container, FlaskConical, Gauge, Globe2, Hexagon,
   Network, Plus, Route, Server, ShieldCheck, Sparkles, Terminal, Trash2,
   TriangleAlert, Zap,
 } from 'lucide-react';
 import { getModuleLessons, lessons, modules } from '../data/curriculum';
 import type { LearningProgress } from '../state/progress';
-import { FollowOnX, followOpenedEvent } from './FollowOnX';
 
 interface HomePageProps {
   progress: LearningProgress;
@@ -88,7 +87,6 @@ export function HomePage({ progress, onOpenLesson, onOpenGke }: HomePageProps) {
             <button className="button primary" onClick={() => onOpenLesson('pods')}>Start with the fundamentals <ArrowRight size={18} /></button>
             <button className="button secondary" onClick={onOpenGke}><Cloud size={17} /> Explore GKE production</button>
           </div>
-          <a className="hero-x-follow" href="https://x.com/intent/follow?screen_name=anujtr455" target="_blank" rel="noreferrer" aria-label="Follow @anujtr455 on X" onClick={() => { window.dispatchEvent(new Event(followOpenedEvent)); document.querySelector('.follow-section')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }); }}><span aria-hidden="true">𝕏</span> Follow @anujtr455 on X <ArrowUpRight size={16} /></a>
           <div className="hero-proof">
             <span><Check size={14} /> No cluster setup</span>
             <span><Check size={14} /> Real controller logic</span>
@@ -111,8 +109,6 @@ export function HomePage({ progress, onOpenLesson, onOpenGke }: HomePageProps) {
         <div><strong>{completed}</strong><span>completed by you</span></div>
         <p><Sparkles size={16} /> Built for understanding,<br />not collecting certificates.</p>
       </section>
-
-      <FollowOnX />
 
       <section className="roadmap-section page-width" id="roadmap">
         <div className="section-heading">

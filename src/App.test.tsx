@@ -10,17 +10,8 @@ describe('KubeLab application', () => {
     expect(screen.getByRole('button', { name: /start with the fundamentals/i })).toBeInTheDocument();
     expect(screen.getByText(/gke production engineering/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /your learning profile/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /follow @anujtr455 on x/i })).toHaveAttribute('href', 'https://x.com/intent/follow?screen_name=anujtr455');
-  });
-
-  it('connects the hero follow link to the same confirmation flow', async () => {
-    const user = userEvent.setup();
-    localStorage.removeItem('kubelab-x-follow-complete-v1');
-    render(<App />);
-    await user.click(screen.getByRole('link', { name: /follow @anujtr455 on x/i }));
-    expect(screen.getByRole('button', { name: /yes, i followed/i })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /yes, i followed/i }));
-    expect(screen.getByRole('textbox', { name: /x post link/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /follow @anujtr455 on x/i })).not.toBeInTheDocument();
+    expect(document.querySelector('.follow-section')).not.toBeInTheDocument();
   });
 
   it('starts a fresh tutorial when navigating between labs', async () => {
