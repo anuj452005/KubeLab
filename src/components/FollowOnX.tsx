@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, Check, ExternalLink, Users } from 'lucide-react';
 
 const profileUrl = 'https://x.com/anujtr455';
@@ -6,6 +6,7 @@ const followUrl = 'https://x.com/intent/follow?screen_name=anujtr455';
 const liveAppUrl = 'https://kubelab-anujtr455.vercel.app';
 const postIntentUrl = `https://x.com/intent/post?text=${encodeURIComponent('Following @anujtr455 for Kubernetes and GKE production-engineering notes and the KubeLab build journey.')}`;
 export const followCompletionKey = 'kubelab-x-follow-complete-v1';
+export const followOpenedEvent = 'kubelab:x-follow-opened';
 
 function hasCompletedFollowFlow() {
   try { return localStorage.getItem(followCompletionKey) === 'true'; } catch { return false; }
@@ -19,6 +20,12 @@ export function FollowOnX() {
   const [step, setStep] = useState<'follow' | 'confirm' | 'post' | 'complete'>(() => hasCompletedFollowFlow() ? 'complete' : 'follow');
   const [postLink, setPostLink] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const handleFollowOpened = () => setStep((current) => current === 'complete' ? current : 'confirm');
+    window.addEventListener(followOpenedEvent, handleFollowOpened);
+    return () => window.removeEventListener(followOpenedEvent, handleFollowOpened);
+  }, []);
 
   const submitPost = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

@@ -13,6 +13,16 @@ describe('KubeLab application', () => {
     expect(screen.getByRole('link', { name: /follow @anujtr455 on x/i })).toHaveAttribute('href', 'https://x.com/intent/follow?screen_name=anujtr455');
   });
 
+  it('connects the hero follow link to the same confirmation flow', async () => {
+    const user = userEvent.setup();
+    localStorage.removeItem('kubelab-x-follow-complete-v1');
+    render(<App />);
+    await user.click(screen.getByRole('link', { name: /follow @anujtr455 on x/i }));
+    expect(screen.getByRole('button', { name: /yes, i followed/i })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /yes, i followed/i }));
+    expect(screen.getByRole('textbox', { name: /x post link/i })).toBeInTheDocument();
+  });
+
   it('starts a fresh tutorial when navigating between labs', async () => {
     const user = userEvent.setup();
     render(<App />);
