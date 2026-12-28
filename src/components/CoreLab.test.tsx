@@ -60,21 +60,21 @@ describe('live learning workbench', () => {
     const user = userEvent.setup();
     render(<CoreLab kind="pods" />);
     await user.click(screen.getByRole('button', { name: /guide me/i }));
-    expect(screen.getByText(/crash the container to see how kubernetes responds/i)).toBeInTheDocument();
+    expect(screen.getByText(/crash the container.*restart behavior/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /crash container/i }));
-    expect(screen.getByText(/step once\. the kubelet marks the restart pending/i)).toBeInTheDocument();
+    expect(screen.getByText(/step once.*pending/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^step$/i }));
-    expect(screen.getByText(/step again\. watch containercreating appear/i)).toBeInTheDocument();
+    expect(screen.getByText(/step again.*containercreating/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^step$/i }));
-    expect(screen.getByText(/step again\. the container runs, but readiness is still false/i)).toBeInTheDocument();
+    expect(screen.getByText(/step again.*readiness is still false/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^step$/i }));
-    expect(screen.getByText(/step once more\. readiness passes and the endpoint returns/i)).toBeInTheDocument();
+    expect(screen.getByText(/step once more.*endpoint returns/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^step$/i }));
-    expect(screen.getByText(/open kubectl terminal to inspect the ready endpoint/i)).toBeInTheDocument();
+    expect(screen.getByText(/open kubectl terminal/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: /kubectl terminal/i }));
-    expect(screen.getByText(/reset the lab to restore its initial state/i)).toBeInTheDocument();
+    expect(screen.getByText(/reset the lab/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^reset$/i }));
     expect(screen.getByText(/tutorial complete/i)).toBeInTheDocument();
   });
@@ -85,18 +85,18 @@ describe('live learning workbench', () => {
     await user.click(screen.getByRole('button', { name: /guide me/i }));
     await user.click(screen.getByRole('button', { name: /crash container/i }));
     await user.click(screen.getByRole('button', { name: /^step$/i }));
-    expect(screen.getByText(/step again\. watch containercreating appear/i)).toBeInTheDocument();
+    expect(screen.getByText(/step again.*containercreating/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /^back$/i }));
-    expect(screen.getByText(/step once\. the kubelet marks the restart pending/i)).toBeInTheDocument();
+    expect(screen.getByText(/step once.*pending/i)).toBeInTheDocument();
     expect(document.querySelector('[data-tutorial="step"]')?.classList.contains('tutorial-target')).toBe(true);
 
     await user.click(screen.getByRole('button', { name: /^back$/i }));
-    expect(screen.getByText(/crash the container to see how kubernetes responds/i)).toBeInTheDocument();
+    expect(screen.getByText(/crash the container.*restart behavior/i)).toBeInTheDocument();
     expect(document.querySelector('[data-tutorial="crash"]')?.classList.contains('tutorial-target')).toBe(true);
 
     await user.click(screen.getByRole('button', { name: /^next$/i }));
-    expect(screen.getByText(/step once\. the kubelet marks the restart pending/i)).toBeInTheDocument();
+    expect(screen.getByText(/step once.*pending/i)).toBeInTheDocument();
     expect(document.querySelector('[data-tutorial="step"]')?.classList.contains('tutorial-target')).toBe(true);
     expect(document.querySelector('[data-tutorial="crash"]')?.classList.contains('tutorial-target')).toBe(false);
   });
@@ -114,6 +114,28 @@ describe('live learning workbench', () => {
     await user.click(screen.getByRole('button', { name: /^step$/i }));
     expect(document.querySelector('.pod-object.evidence-target')).toHaveTextContent('Pending');
     expect(document.querySelector('.event-item.evidence-event')).toHaveTextContent(/Restarting/);
+  });
+
+  it.each(['pods', 'deployments', 'services', 'scaling', 'rollout', 'nodes', 'troubleshooting'] as const)('provides a lab-specific tutorial for %s', async (kind) => {
+    const user = userEvent.setup();
+    render(<CoreLab kind={kind} />);
+    await user.click(screen.getByRole('button', { name: /guide me/i }));
+    expect(screen.getByText(/step 1 of/i)).toBeInTheDocument();
+    expect(document.querySelector('.tutorial-target[data-tutorial]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: /^back$/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^next$/i })).toBeEnabled();
+  });
+
+  it('guides Service routing with selector and request evidence', async () => {
+    const user = userEvent.setup();
+    render(<CoreLab kind="services" />);
+    await user.click(screen.getByRole('button', { name: /guide me/i }));
+    await user.selectOptions(screen.getByLabelText(/service selector/i), 'payments');
+    expect(screen.getByText(/send a request.*zero ready endpoints/i)).toBeInTheDocument();
+    expect(document.querySelector('.service-object.evidence-target')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: /send request/i }));
+    expect(screen.getByText(/restore app=api/i)).toBeInTheDocument();
+    expect(document.querySelector('.request-result.evidence-target')).toHaveTextContent('502');
   });
 
   it('stops playback with clear feedback once the cluster is stable', async () => {

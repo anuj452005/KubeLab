@@ -6,6 +6,7 @@ import {
 import { labGuides, lessons, type Lesson } from '../data/curriculum';
 import { CoreLab } from './CoreLab';
 import { GkeLab } from './GkeLab';
+import { LabSidebar } from './LabSidebar';
 
 type LessonTab = 'concept' | 'yaml' | 'objectives';
 
@@ -17,6 +18,7 @@ export function LessonPage({ lesson, complete, onToggleComplete, onBack, onOpenL
   onOpenLesson: (id: string) => void;
 }) {
   const [tab, setTab] = useState<LessonTab>('concept');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const guide = labGuides[lesson.lab];
   const lessonIndex = lessons.findIndex((item) => item.id === lesson.id);
   const nextLesson = lessons[(lessonIndex + 1) % lessons.length];
@@ -32,7 +34,8 @@ export function LessonPage({ lesson, complete, onToggleComplete, onBack, onOpenL
         <div className="lesson-header-actions"><span><Clock3 size={14} /> {lesson.minutes} min lesson</span><button className={complete ? 'complete-button complete' : 'complete-button'} onClick={onToggleComplete}>{complete ? <CheckCircle2 size={17} /> : <Check size={17} />}{complete ? 'Completed' : 'Mark complete'}</button></div>
       </section>
 
-      <div className="learning-workspace">
+      <div className={`learning-workspace ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+        <LabSidebar activeId={lesson.id} onSelect={onOpenLesson} collapsed={sidebarCollapsed} onCollapse={() => setSidebarCollapsed(true)} onReopen={() => setSidebarCollapsed(false)} />
         <aside className="lesson-inspector">
           <div className="inspector-tabs" role="tablist" aria-label="Lesson material">
             <button role="tab" aria-selected={tab === 'concept'} className={tab === 'concept' ? 'active' : ''} onClick={() => setTab('concept')}><BookOpen size={14} /> Learn</button>

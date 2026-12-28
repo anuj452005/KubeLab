@@ -13,6 +13,7 @@ interface LabWorkbenchProps {
   onToggleEvents: () => void;
   onTabChange?: (tab: WorkbenchTab) => void;
   tutorialTarget?: string | null;
+  evidenceKind?: string;
 }
 
 interface MetricSample {
@@ -21,7 +22,7 @@ interface MetricSample {
   endpoints: number;
 }
 
-export function LabWorkbench({ state, events, totalEvents, showAllEvents, onToggleEvents, onTabChange, tutorialTarget }: LabWorkbenchProps) {
+export function LabWorkbench({ state, events, totalEvents, showAllEvents, onToggleEvents, onTabChange, tutorialTarget, evidenceKind }: LabWorkbenchProps) {
   const [tab, setTab] = useState<WorkbenchTab>('events');
   const [command, setCommand] = useState<TerminalCommand>('endpoints');
   const [samples, setSamples] = useState<MetricSample[]>([]);
@@ -46,13 +47,13 @@ export function LabWorkbench({ state, events, totalEvents, showAllEvents, onTogg
       <div className="workbench-tabs" role="tablist" aria-label="Simulation workbench">
         <button role="tab" aria-selected={tab === 'events'} className={tab === 'events' ? 'active' : ''} onClick={() => setTab('events')}><Activity size={14} /> Controller events</button>
         <button role="tab" aria-selected={tab === 'terminal'} className={`${tab === 'terminal' ? 'active' : ''} ${tutorialTarget === 'terminal' ? 'tutorial-target' : ''}`} data-tutorial="terminal" onClick={() => setTab('terminal')}><TerminalSquare size={14} /> kubectl terminal</button>
-        <button role="tab" aria-selected={tab === 'metrics'} className={tab === 'metrics' ? 'active' : ''} onClick={() => setTab('metrics')}><BarChart3 size={14} /> Live metrics</button>
+        <button role="tab" aria-selected={tab === 'metrics'} className={`${tab === 'metrics' ? 'active' : ''} ${tutorialTarget === 'metrics' ? 'tutorial-target' : ''}`} data-tutorial="metrics" onClick={() => setTab('metrics')}><BarChart3 size={14} /> Live metrics</button>
         <span>tick {state.tick}</span>
       </div>
 
       {tab === 'events' && <div className="event-timeline">
         <div className="event-list">
-          {events.map((event, index) => <div className={`event-item ${event.tone} ${tutorialTarget && index === 0 ? 'evidence-event' : ''}`} key={event.id}><span className="event-tick">T{String(event.tick).padStart(2, '0')}</span><i /><div><strong>{event.message}</strong><p>{event.detail}</p></div></div>)}
+          {events.map((event, index) => <div className={`event-item ${event.tone} ${evidenceKind?.includes('event') && index === 0 ? 'evidence-event' : ''}`} key={event.id}><span className="event-tick">T{String(event.tick).padStart(2, '0')}</span><i /><div><strong>{event.message}</strong><p>{event.detail}</p></div></div>)}
         </div>
         {totalEvents > 5 && <button className="show-events" onClick={onToggleEvents}>{showAllEvents ? 'Show recent only' : `Show all ${totalEvents} events`}<ChevronDown size={13} /></button>}
       </div>}
@@ -63,7 +64,7 @@ export function LabWorkbench({ state, events, totalEvents, showAllEvents, onTogg
           <button className={command === 'pods' ? 'active' : ''} onClick={() => setCommand('pods')}>get pods</button>
           <button className={command === 'events' ? 'active' : ''} onClick={() => setCommand('events')}>get events</button>
         </div>
-        <div className="terminal-output" aria-live="polite">
+        <div className={`terminal-output ${evidenceKind === 'terminal' ? 'evidence-target' : ''}`} aria-live="polite">
           {command === 'endpoints' && <>
             <div><span className="terminal-prompt">$</span> kubectl get endpointslice -l kubernetes.io/service-name=api</div>
             <div className="terminal-summary">{endpoints.length} ready endpoints</div>
@@ -82,7 +83,7 @@ export function LabWorkbench({ state, events, totalEvents, showAllEvents, onTogg
         </div>
       </div>}
 
-      {tab === 'metrics' && <div className="metrics-workbench">
+      {tab === 'metrics' && <div className={`metrics-workbench ${evidenceKind === 'metrics' ? 'evidence-target' : ''}`}>
         <div className="metric-cards">
           <div><span>READINESS</span><strong>{readiness}%</strong><small>{readyPods}/{state.desiredReplicas} desired Pods ready</small></div>
           <div><span>ENDPOINT COVERAGE</span><strong>{endpointCoverage}%</strong><small>{endpoints.length} backends accepting traffic</small></div>
