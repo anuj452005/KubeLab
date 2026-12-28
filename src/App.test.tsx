@@ -10,6 +10,7 @@ describe('KubeLab application', () => {
     expect(screen.getByRole('button', { name: /start with the fundamentals/i })).toBeInTheDocument();
     expect(screen.getByText(/gke production engineering/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /your learning profile/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /follow @anujtr455 on x/i })).toHaveAttribute('href', 'https://x.com/intent/follow?screen_name=anujtr455');
   });
 
   it('starts a fresh tutorial when navigating between labs', async () => {

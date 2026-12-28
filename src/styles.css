@@ -95,6 +95,10 @@ code, pre { font-family: var(--mono); }
 .hero-proof { display: flex; align-items: center; gap: 19px; margin-top: 24px; color: #71877a; font-size: 10px; }
 .hero-proof span { display: flex; align-items: center; gap: 5px; }
 .hero-proof svg { color: #7ea75f; }
+.hero-x-follow { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; color: #dbe7d8; font-size: 14px; font-weight: 650; text-decoration: none; }
+.hero-x-follow > span { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid #405a45; border-radius: 6px; background: #eef6ea; color: #07110f; font-size: 14px; }
+.hero-x-follow:hover { color: var(--lime); }
+.hero-x-follow:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
 .hero-visual { position: relative; padding: 34px 10px 26px 20px; }
 .hero-grid { position: absolute; inset: -35px -45px -35px -35px; opacity: .15; background-image: linear-gradient(#385143 1px, transparent 1px), linear-gradient(90deg, #385143 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(ellipse at center, #000 20%, transparent 72%); }
 .floating-label { position: absolute; z-index: 2; display: flex; align-items: center; gap: 6px; background: #101f19; border: 1px solid #2b4135; color: #8da797; border-radius: 6px; padding: 7px 9px; font: 500 9px var(--mono); box-shadow: 0 10px 25px rgba(0,0,0,.2); }
@@ -479,18 +483,23 @@ body { font-size: 16px; }
 .button { font-size: 15px; }
 .button.small { font-size: 12px; }
 .hero-kicker > span { font-size: 11px; }
-.hero-proof { font-size: 12px; }
-.console-topbar { font-size: 10px; }
+.hero-proof { font-size: 13px; }
+.hero-x-follow { font-size: 14px; }
+.console-topbar { font-size: 12px; }
 .console-titlebar h3 { font-size: 19px; }
-.preview-user, .preview-service { font-size: 11px; }
-.preview-pod strong { font-size: 12px; }
-.preview-pod > span { font-size: 10px; }
-.preview-pod small { font-size: 9px; }
-.console-event { font-size: 10px; }
-.console-action { font-size: 11px; }
-.visual-caption { font-size: 12px; }
-.metric-strip span { font-size: 12px; }
-.metric-strip > p { font-size: 12px; }
+.preview-user, .preview-service { font-size: 13px; }
+.preview-pod strong { font-size: 14px; }
+.preview-pod > span { font-size: 12px; }
+.preview-pod small { font-size: 11px; }
+.console-event { font-size: 12px; }
+.console-action { font-size: 13px; }
+.visual-caption { font-size: 14px; }
+.floating-label { font-size: 11px; }
+.metric-strip span { font-size: 14px; }
+.metric-strip > p { font-size: 13px; }
+.follow-card-top { font-size: 11px; }
+.follow-hint { font-size: 12px; }
+.follow-promises span { font-size: 12px; }
 .section-heading > p { font-size: 14px; }
 .roadmap-aside > p, .aside-note { font-size: 11px; }
 .module-intro p { font-size: 12px; }
